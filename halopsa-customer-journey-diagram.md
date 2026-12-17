@@ -75,3 +75,49 @@ Blue: main stages. Amber: the three streams the Sales Order sets off, and projec
 6. **Invoiced Customer:** the opportunity, quote, sales order, project, agreement, PO and invoices are all linked on one client record.
 
 Added 17 Dec 2026.
+
+## Mobile SIMs and handsets as assets
+
+HaloPSA ships with a default **Mobile** asset type, alongside Workstation, Laptop, Server, Network, Printer and Virtual Machine. The Mobile asset type includes an **IMEI** field.
+
+When a customer has mobile services, record the handset and the SIM as two separate asset records:
+
+- **Handset:** recorded as a **Mobile** asset, with its **IMEI** stored as the serial number.
+- **SIM:** recorded as its own separate asset. There are two ways to do this:
+  - use the same **Mobile** asset type, with custom fields for SIM number, phone number, plan name, cost and sell price; or
+  - create a dedicated **SIM** asset type.
+
+### Serialised stock items
+
+SIM products must be set up as **serialised stock items** under **Configuration > Items and Stock Control > Stock Control**. When a serialised SIM is consigned from a sales order, HaloPSA automatically creates the individual SIM asset record with its serial number, instead of just reducing a bulk quantity.
+
+The handset follows the same serialised-asset pattern: it is tracked by its **IMEI**, so consigning it from a sales order creates the individual handset asset with its IMEI as the serial number.
+
+### Why split the handset and the SIM
+
+- **Tickets:** a support ticket can be linked directly to the **handset** for a hardware fault, or to the **SIM** for a number or plan issue.
+- **Recurring billing:** the quantity on a recurring invoice can be calculated automatically from the **SIM** asset count only, so handsets are not counted a second time.
+
+### Custom fields
+
+Custom fields are added under **Configuration > Asset Management > Asset Types > Field List**. Up to three fields on an asset type can be marked as **key fields**, and these are shown in the asset list views.
+
+```mermaid
+flowchart LR
+    SO2["Sales Order<br/>serialised stock items"] -->|"Consign handset"| HS["Handset asset<br/>Mobile type<br/>Serial = IMEI"]
+    SO2 -->|"Consign SIM"| SIM["SIM asset<br/>Mobile type with custom fields,<br/>or a dedicated SIM asset type<br/>Serial = SIM number"]
+    HS -->|"Hardware fault"| TH["Ticket linked<br/>to the handset"]
+    SIM -->|"Number or plan issue"| TS["Ticket linked<br/>to the SIM"]
+    SIM -->|"SIM asset count only"| INV["Recurring invoice<br/>automatic quantity"]
+
+    classDef order fill:#dbeafe,stroke:#2563eb,color:#111
+    classDef asset fill:#fef3c7,stroke:#d97706,color:#111
+    classDef ticket fill:#ede9fe,stroke:#7c3aed,color:#111
+    classDef bill fill:#dcfce7,stroke:#16a34a,color:#111
+    class SO2 order
+    class HS,SIM asset
+    class TH,TS ticket
+    class INV bill
+```
+
+Added 17 Dec 2026: section on mobile SIMs and handsets as assets.
